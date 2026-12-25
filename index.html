@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestra Rockola — Canciones para Ti</title>
+    <style>
+        /* =========================================================
+           1. VARIABLES DE DISEÑO — PALETA VINTAGE NOCTURNA
+              Azul noche, vino oscuro, dorado, crema y rosa cálido
+        ========================================================= */
+        :root {
+            --night: #0e1022;
+            --night-soft: #171b36;
+            --wine: #321226;
+            --wine-deep: #1c0814;
+            --gold: #f0c26b;
+            --gold-soft: rgba(240, 194, 107, 0.22);
+            --cream: #fff6e9;
+            --cream-soft: rgba(255, 246, 233, 0.84);
+            --muted: rgba(255, 246, 233, 0.58);
+            --rose: #f29db5;
+            --rose-soft: rgba(242, 157, 181, 0.18);
+            --border-gold: rgba(240, 194, 107, 0.36);
+            --shadow-deep: 0 24px 60px rgba(0, 0, 0, 0.58);
+            --font-serif: Georgia, "Times New Roman", serif;
+            --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --radius-xl: 24px;
+            --radius-md: 14px;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            min-height: 100%;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100dvh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            font-family: var(--font-sans);
+            color: var(--cream);
+            line-height: 1.5;
+            background:
+                radial-gradient(circle at 18% 12%, rgba(240, 194, 107, 0.14), transparent 36%),
+                radial-gradient(circle at 82% 18%, rgba(242, 157, 181, 0.16), transparent 40%),
+                radial-gradient(circle at 50% 92%, rgba(145, 33, 58, 0.28), transparent 50%),
+                linear-gradient(165deg, var(--night) 0%, #1c1124 48%, var(--wine) 100%);
+        }
+
+        .app {
+            width: 100%;
+            max-width: 760px;
+            min-height: 100dvh;
+            margin: 0 auto;
+            padding: clamp(14px, 3.5vw, 28px) clamp(12px, 3.5vw, 22px) clamp(38px, 6vw, 56px);
+            display: flex;
+            flex-direction: column;
+            gap: clamp(18px, 3.5vw, 24px);
+        }
+
+        /* =========================================================
+           2. BARRA SUPERIOR (SINCRONIZAR + AGREGAR RÁPIDO)
+        ========================================================= */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .top-eyebrow {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-sync {
+            border: 1px solid rgba(240, 194, 107, 0.42);
+            background: rgba(14, 16, 34, 0.62);
+            color: var(--cream-soft);
+            font-family: var(--font-sans);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 7px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: border-color 0.2s ease, color 0.2s ease, transform 0.14s ease;
+        }
+
+        .btn-sync:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .btn-sync:active {
+            transform: scale(0.95);
+        }
+
+        .btn-compact {
+            border: 1px solid rgba(240, 194, 107, 0.68);
+            background: linear-gradient(135deg, rgba(162, 42, 74, 0.92), rgba(50, 18, 38, 0.96));
+            color: var(--cream);
+            font-family: var(--font-sans);
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 7px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
+            transition: transform 0.14s ease, filter 0.2s ease;
+        }
+
+        .btn-compact:hover {
+            filter: brightness(1.12);
+        }
+
+        .btn-compact:active {
+            transform: scale(0.95);
+        }
+
+        /* =========================================================
+           3. SILUETA CLÁSICA DE ROCKOLA RETRO (CSS PURO)
+        ========================================================= */
+        .jukebox-shell {
+            position: relative;
+            width: 100%;
+            max-width: 530px;
+            margin: 0 auto;
+            padding: 12px;
+            border-radius: 265px 265px 30px 30px;
+            background: linear-gradient(180deg,
+                #fff6e9 0%,
+                #f0c26b 22%,
+                #f29db5 50%,
+                #8f2342 76%,
+                #f0c26b 100%);
+            box-shadow:
+                0 0 24px rgba(240, 194, 107, 0.3),
+                0 0 50px rgba(242, 157, 181, 0.16),
+                var(--shadow-deep);
+            animation: neonPulseIdle 3.8s ease-in-out infinite;
+        }
+
+        .jukebox-shell.is-playing {
+            animation: neonRhythm 2.2s ease-in-out infinite;
+        }
+
+        @keyframes neonPulseIdle {
+            0%, 100% {
+                box-shadow:
+                    0 0 18px rgba(240, 194, 107, 0.26),
+                    0 0 38px rgba(242, 157, 181, 0.12),
+                    0 24px 60px rgba(0, 0, 0, 0.58);
+            }
+            50% {
+                box-shadow:
+                    0 0 30px rgba(255, 246, 233, 0.45),
+                    0 0 58px rgba(242, 157, 181, 0.28),
+                    0 24px 60px rgba(0, 0, 0, 0.58);
+            }
+        }
+
+        @keyframes neonRhythm {
+            0%, 100% {
+                box-shadow:
+                    0 0 30px rgba(255, 246, 233, 0.6),
+                    0 0 68px rgba(242, 157, 181, 0.45),
+                    0 24px 60px rgba(0, 0, 0, 0.56);
+            }
+            33% {
+                box-shadow:
+                    0 0 36px rgba(242, 157, 181, 0.72),
+                    0 0 74px rgba(240, 194, 107, 0.48),
+                    0 24px 60px rgba(0, 0, 0, 0.56);
+            }
+            66% {
+                box-shadow:
+                    0 0 34px rgba(240, 194, 107, 0.72),
+                    0 0 64px rgba(143, 35, 66, 0.56),
+                    0 24px 60px rgba(0, 0, 0, 0.56);
+            }
+        }
+
+        .jukebox-body {
+            border-radius: 254px 254px 22px 22px;
+            background:
+                radial-gradient(circle at 50% 8%, rgba(242, 157, 181, 0.16), transparent 36%),
+                radial-gradient(circle at 50% 52%, rgba(240, 194, 107, 0.08), transparent 52%),
+                linear-gradient(180deg, #251122 0%, #111428 48%, #220d1b 100%);
+            border: 2px solid rgba(255, 246, 233, 0.16);
+            padding: clamp(32px, 7vw, 46px) clamp(14px, 4vw, 24px) 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        /* Marquesina iluminada con estado discreto */
+        .marquee {
+            width: 100%;
+            max-width: 350px;
+            padding: 12px 18px 14px;
+            border-radius: 999px 999px 22px 22px;
+            background: linear-gradient(180deg, rgba(143, 35, 66, 0.55), rgba(28, 8, 20, 0.76));
+            border: 1.5px solid rgba(240, 194, 107, 0.52);
+            box-shadow: inset 0 0 18px rgba(242, 157, 181, 0.24);
+            margin-bottom: 18px;
+        }
+
+        .title {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: clamp(24px, 5.8vw, 34px);
+            font-weight: 700;
+            line-height: 1.1;
+            color: var(--cream);
+            text-shadow: 0 0 14px rgba(240, 194, 107, 0.52);
+        }
+
+        .marquee-status-wrap {
+            margin-top: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .mode-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            border: 1px solid rgba(240, 194, 107, 0.45);
+            background: rgba(14, 16, 34, 0.65);
+            color: var(--gold);
+        }
+
+        .mode-dot {
+            width: 6.5px;
+            height: 6.5px;
+            border-radius: 50%;
+            background: var(--gold);
+        }
+
+        .mode-badge.cloud {
+            border-color: rgba(110, 231, 183, 0.5);
+            background: rgba(16, 62, 46, 0.5);
+            color: #c6f6d5;
+        }
+
+        .mode-badge.cloud .mode-dot {
+            background: #6ee7b7;
+            box-shadow: 0 0 8px rgba(110, 231, 183, 0.8);
+        }
+
+        /* Ventana del tocadiscos */
+        .player-window {
+            width: 100%;
+            border-radius: 22px;
+            padding: 18px 14px 16px;
+            background: linear-gradient(180deg, rgba(10, 12, 26, 0.88), rgba(38, 14, 28, 0.8));
+            border: 1.5px solid rgba(240, 194, 107, 0.42);
+            box-shadow:
+                inset 0 8px 24px rgba(0, 0, 0, 0.65),
+                0 6px 20px rgba(0, 0, 0, 0.36);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .turntable {
+            position: relative;
+            width: clamp(164px, 42vw, 200px);
+            height: clamp(164px, 42vw, 200px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+
+        const SUPABASE_URL = 'PEGA_AQUI_TU_PROJECT_URL';
+        const SUPABASE_ANON_KEY = 'sb_publishable_438fARBeZAhZarYZK_VCpw_Wrxt2Qyk';
+
+        const TABLE_NAME = 'rockola_songs';
+        const POLL_INTERVAL_MS = 15000;
+        const STORAGE_KEY = 'nuestra_rockola_v3';
+
+        const isSupabaseConfigured = Boolean(
+            SUPABASE_URL &&
+            SUPABASE_ANON_KEY &&
+            SUPABASE_URL.startsWith('https://') &&
+            !SUPABASE_URL.includes('PEGA_AQUI')
+        );
+            box-shadow:
+                0 14px 32px rgba(0, 0, 0, 0.7),
+                inset 0 0 0 2px rgba(240, 194, 107, 0.28);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: spin 8.2s linear infinite;
+            animation-play-state: paused;
+        }
+
+        .vinyl.playing {
+            animation-play-state: running;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .vinyl::before {
+            content: '';
+            position: absolute;
+            inset: 5%;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 15deg,
+                transparent 0deg 42deg,
+                rgba(255, 246, 233, 0.14) 68deg,
+                transparent 100deg 210deg,
+                rgba(242, 157, 181, 0.16) 242deg,
+                transparent 285deg 360deg
+            );
+            pointer-events: none;
+        }
+
+        .vinyl-label {
+            position: relative;
+            z-index: 2;
+            width: 39%;
+            height: 39%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 28%, #fff6e9 0%, #f29db5 52%, #a83c5d 100%);
+            border: 2px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.45);
+        }
+
+        .vinyl-hole {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: var(--night);
+            border: 1.5px solid rgba(255, 246, 233, 0.78);
+        }
+
+        .tonearm {
+            position: absolute;
+            top: 2px;
+            right: -6px;
+            width: 44%;
+            height: 10px;
+            transform-origin: 88% 50%;
+            transform: rotate(-32deg);
+            transition: transform 0.52s cubic-bezier(0.34, 1.3, 0.64, 1);
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .tonearm.on-disc {
+            transform: rotate(-5deg);
+        }
+
+        .tonearm-base {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, var(--cream), #b88a38);
+            border: 2px solid var(--wine);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+        }
+
+        .tonearm-rod {
+            position: absolute;
+            right: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 82%;
+            height: 4px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #b88a38, var(--gold), #b88a38);
+        }
+
+        .tonearm-head {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-45%) rotate(-20deg);
+            width: 17px;
+            height: 10px;
+            border-radius: 3px;
+            background: var(--cream);
+            border: 1.5px solid var(--wine);
+        }
+
+        /* 7 Barritas ecualizadoras animadas */
+        .eq-bars {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 5px;
+            height: 24px;
+            margin-bottom: 10px;
+        }
+
+        .eq-bar {
+            width: 5px;
+            height: 6px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, var(--rose) 0%, var(--gold) 100%);
+            box-shadow: 0 0 8px rgba(242, 157, 181, 0.45);
+            transition: height 0.25s ease;
+        }
+
+        .eq-bars.playing .eq-bar {
+            animation: eqDance var(--speed, 0.7s) ease-in-out infinite alternate;
+            animation-delay: var(--delay, 0s);
+        }
+
+        .eq-bar:nth-child(1) { --speed: 0.55s; --delay: 0.05s; }
+        .eq-bar:nth-child(2) { --speed: 0.72s; --delay: 0.2s; }
+        .eq-bar:nth-child(3) { --speed: 0.48s; --delay: 0.1s; }
+        .eq-bar:nth-child(4) { --speed: 0.68s; --delay: 0.25s; }
+        .eq-bar:nth-child(5) { --speed: 0.58s; --delay: 0.12s; }
+        .eq-bar:nth-child(6) { --speed: 0.76s; --delay: 0.02s; }
+        .eq-bar:nth-child(7) { --speed: 0.52s; --delay: 0.18s; }
+
+        @keyframes eqDance {
+            0% { height: 5px; opacity: 0.65; }
+            100% { height: 22px; opacity: 1; }
+        }
+
+        .now-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--gold);
+            background: rgba(240, 194, 107, 0.14);
+            border: 1px solid rgba(240, 194, 107, 0.36);
+            margin-bottom: 8px;
+        }
+
+        .now-title {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: clamp(22px, 5.2vw, 29px);
+            font-weight: 700;
+            color: var(--cream);
+            line-height: 1.15;
+        }
+
+        .now-artist {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-top: 3px;
+        }
+
+        /* Notas duales */
+        .notes-stack {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin-top: 13px;
+            text-align: left;
+        }
+
+        .note-bubble {
+            width: 100%;
+            padding: 10px 13px;
+            border-radius: 14px;
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: clamp(14px, 3.3vw, 15.5px);
+            line-height: 1.48;
+        }
+
+        .note-bubble.mine {
+            background: rgba(240, 194, 107, 0.1);
+            border: 1px solid rgba(240, 194, 107, 0.3);
+            color: var(--cream-soft);
+        }
+
+        .note-bubble.hers {
+            background: linear-gradient(135deg, rgba(255, 246, 233, 0.96) 0%, rgba(242, 157, 181, 0.28) 100%);
+            border: 1px solid rgba(242, 157, 181, 0.72);
+            color: #3a1826;
+        }
+
+        .note-label {
+            display: block;
+            font-family: var(--font-sans);
+            font-style: normal;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+
+        .note-bubble.mine .note-label {
+            color: var(--gold);
+        }
+
+        .note-bubble.hers .note-label {
+            color: #9e2f52;
+        }
+
+        .inline-reply-row {
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn-reply-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px dashed rgba(242, 157, 181, 0.72);
+            background: rgba(242, 157, 181, 0.1);
+            color: var(--rose);
+            font-family: var(--font-sans);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .btn-reply-chip:hover {
+            background: rgba(242, 157, 181, 0.22);
+            border-color: var(--cream);
+            color: var(--cream);
+        }
+
+        /* Controles de reproducción */
+        .controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .ctrl-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(240, 194, 107, 0.56);
+            background: linear-gradient(145deg, #2d1424, #12152b);
+            color: var(--cream);
+            font-size: 17px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45), inset 0 1px 2px rgba(255, 246, 233, 0.2);
+            transition: transform 0.14s ease, border-color 0.2s ease;
+        }
+
+        .ctrl-btn:hover {
+            border-color: var(--rose);
+        }
+
+        .ctrl-btn:active {
+            transform: scale(0.92);
+        }
+
+        .ctrl-btn.play-main {
+            width: 60px;
+            height: 60px;
+            font-size: 21px;
+            color: var(--wine-deep);
+            background: linear-gradient(135deg, var(--cream) 0%, var(--gold) 52%, var(--rose) 100%);
+            border: 2px solid rgba(255, 246, 233, 0.8);
+            box-shadow:
+                0 0 22px rgba(242, 157, 181, 0.42),
+                0 10px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Botones principales para escuchar */
+        .listen-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 14px;
+            width: 100%;
+        }
+
+        .btn-listen-glow {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 20px;
+            border-radius: 999px;
+            border: 1.5px solid var(--cream);
+            background: linear-gradient(135deg, #f0c26b 0%, #f29db5 100%);
+            color: var(--wine-deep);
+            font-family: var(--font-sans);
+            font-size: 13px;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 0 18px rgba(240, 194, 107, 0.36);
+            transition: transform 0.14s ease, filter 0.2s ease;
+        }
+
+        .btn-listen-glow:hover {
+            filter: brightness(1.06);
+        }
+
+        .btn-listen-glow:active {
+            transform: scale(0.96);
+        }
+
+        .btn-platform {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 15px;
+            border-radius: 999px;
+            border: 1px solid rgba(240, 194, 107, 0.48);
+            background: rgba(14, 16, 34, 0.72);
+            color: var(--cream);
+            font-family: var(--font-sans);
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .btn-platform:hover {
+            border-color: var(--gold);
+            background: rgba(240, 194, 107, 0.16);
+        }
+
+        .embed-container {
+            width: 100%;
+            margin-top: 12px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(240, 194, 107, 0.38);
+            background: #0b0d17;
+            display: none;
+        }
+
+        .embed-container.open {
+            display: block;
+        }
+
+        .embed-container iframe {
+            display: block;
+            width: 100%;
+            border: 0;
+        }
+
+        /* Parrilla retro de bocina en la base */
+        .speaker-grille {
+            width: 100%;
+            margin-top: 18px;
+            padding: 20px 16px;
+            border-radius: 18px;
+            background: repeating-linear-gradient(
+                180deg,
+                rgba(240, 194, 107, 0.24) 0px,
+                rgba(240, 194, 107, 0.24) 2px,
+                rgba(14, 12, 22, 0.74) 2px,
+                rgba(14, 12, 22, 0.74) 9px
+            );
+            border: 1.5px solid rgba(240, 194, 107, 0.46);
+            box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-add-primary {
+            padding: 13px 24px;
+            border-radius: 999px;
+            border: 1.5px solid var(--cream);
+            background: linear-gradient(135deg, #a62b4d 0%, #581228 100%);
+            color: var(--cream);
+            font-family: var(--font-sans);
+            font-size: 14.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow:
+                0 0 18px rgba(242, 157, 181, 0.36),
+                0 8px 20px rgba(0, 0, 0, 0.48);
+            transition: transform 0.14s ease, filter 0.2s ease;
+        }
+
+        .btn-add-primary:hover {
+            filter: brightness(1.12);
+        }
+
+        .btn-add-primary:active {
+            transform: scale(0.95);
+        }
+
+        /* =========================================================
+           4. LISTA DE CANCIONES Y FILTROS
+        ========================================================= */
+        .playlist-panel {
+            background: linear-gradient(160deg, rgba(50, 18, 38, 0.84) 0%, rgba(14, 16, 34, 0.92) 100%);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-xl);
+            padding: clamp(18px, 4vw, 24px) clamp(14px, 3.5vw, 22px);
+            box-shadow: var(--shadow-deep);
+        }
+
+        .playlist-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .section-title {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: clamp(22px, 5vw, 26px);
+            color: var(--cream);
+        }
+
+        .count-text {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .pill {
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(240, 194, 107, 0.36);
+            background: rgba(14, 16, 34, 0.65);
+            color: var(--cream-soft);
+            font-family: var(--font-sans);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .pill.active {
+            background: linear-gradient(135deg, var(--cream), var(--gold));
+            color: var(--wine-deep);
+            border-color: transparent;
+            font-weight: 700;
+        }
+
+        .song-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .song-card {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            padding: 13px 14px;
+            border-radius: var(--radius-md);
+            background: rgba(14, 16, 34, 0.62);
+            border: 1px solid rgba(240, 194, 107, 0.22);
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .song-card:hover {
+            border-color: rgba(240, 194, 107, 0.56);
+            background: rgba(50, 18, 38, 0.58);
+        }
+
+        .song-card.active {
+            border-color: var(--gold);
+            background: linear-gradient(135deg, rgba(143, 35, 66, 0.42), rgba(23, 27, 54, 0.82));
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+        }
+
+        .song-row-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .song-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .song-title {
+            font-family: var(--font-serif);
+            font-size: 17.5px;
+            font-weight: 700;
+            color: var(--cream);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .song-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin-top: 2px;
+            font-size: 12.5px;
+            color: var(--cream-soft);
+        }
+
+        .tag-badge {
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--rose-soft);
+            color: var(--rose);
+        }
+
+        .tag-badge.memory {
+            background: var(--gold-soft);
+            color: var(--gold);
+        }
+
+        .song-actions {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+
+        .icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--cream-soft);
+            font-size: 15px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 246, 233, 0.1);
+            border-color: rgba(240, 194, 107, 0.36);
+            color: var(--gold);
+        }
+
+        .icon-btn.fav-on {
+            color: var(--rose);
+        }
+
+        .song-card-notes {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            border-top: 1px solid rgba(240, 194, 107, 0.16);
+            padding-top: 8px;
+        }
+
+        .song-card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 26px 12px;
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 16px;
+            color: var(--muted);
+        }
+
+        /* =========================================================
+           5. PIE DE PÁGINA + RESPALDO JSON
+        ========================================================= */
+        .footer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            text-align: center;
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 13.5px;
+            color: var(--muted);
+            padding-top: 4px;
+        }
+
+        .btn-backup {
+            border: 1px solid rgba(240, 194, 107, 0.34);
+            background: rgba(14, 16, 34, 0.5);
+            color: var(--cream-soft);
+            font-family: var(--font-sans);
+            font-style: normal;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .btn-backup:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            background: rgba(20, 12, 24, 0.96);
+            color: var(--gold);
+            border: 1px solid rgba(240, 194, 107, 0.58);
+            padding: 9px 18px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 120;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* =========================================================
+           6. MODALES (CANCIÓN, RESPUESTA RÁPIDA, RESPALDO JSON)
+        ========================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(8, 10, 20, 0.76);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            overflow-y: auto;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 450px;
+            border-radius: var(--radius-xl);
+            padding: 22px 20px;
+            background: linear-gradient(165deg, #27101f 0%, #12162b 100%);
+            border: 1px solid rgba(240, 194, 107, 0.58);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68);
+            color: var(--cream);
+            max-height: 92dvh;
+            overflow-y: auto;
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .modal-title {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 24px;
+            color: var(--cream);
+        }
+
+        .modal-subtitle {
+            font-size: 12.5px;
+            color: var(--gold);
+            margin-bottom: 14px;
+        }
+
+        .close-x {
+            border: none;
+            background: transparent;
+            color: var(--cream-soft);
+            font-size: 26px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 2px 6px;
+        }
+
+        .field {
+            margin-bottom: 12px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 5px;
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            border-radius: 12px;
+            border: 1px solid rgba(240, 194, 107, 0.42);
+            background: rgba(14, 16, 34, 0.84);
+            color: var(--cream);
+            font-family: var(--font-sans);
+            font-size: 14px;
+            padding: 10px 12px;
+            outline: none;
+        }
+
+        .field textarea {
+            min-height: 78px;
+            resize: vertical;
+        }
+
+        .field-hint {
+            margin-top: 4px;
+            font-size: 11.5px;
+            color: var(--muted);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn-modal {
+            padding: 9px 16px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            font-family: var(--font-sans);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-modal.cancel {
+            background: rgba(255, 246, 233, 0.08);
+            color: var(--cream-soft);
+        }
+
+        .btn-modal.save {
+            background: linear-gradient(135deg, var(--cream), var(--gold));
+            color: var(--wine-deep);
+        }
+
+        /* Estilos para el Instructivo */
+        .guide-step {
+            background: rgba(14, 16, 34, 0.62);
+            border: 1px solid rgba(240, 194, 107, 0.28);
+            border-radius: 14px;
+            padding: 13px 14px;
+            margin-bottom: 12px;
+        }
+
+        .guide-step h4 {
+            font-family: var(--font-serif);
+            font-size: 16.5px;
+            color: var(--gold);
+            margin-bottom: 6px;
+        }
+
+        .guide-step p,
+        .guide-step li {
+            font-size: 13px;
+            color: var(--cream-soft);
+            line-height: 1.5;
+        }
+
+        .guide-step ol {
+            padding-left: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .guide-code-wrap {
+            position: relative;
+            margin-top: 8px;
+        }
+
+        .guide-code {
+            width: 100%;
+            border-radius: 10px;
+            border: 1px solid rgba(240, 194, 107, 0.35);
+            background: #0a0c18;
+            color: #e2e8f0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 11px;
+            line-height: 1.45;
+            padding: 10px;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .btn-copy-sql {
+            margin-top: 8px;
+            width: 100%;
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(240, 194, 107, 0.55);
+            background: rgba(240, 194, 107, 0.14);
+            color: var(--gold);
+            font-family: var(--font-sans);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .btn-copy-sql:hover {
+            background: var(--gold);
+            color: var(--wine-deep);
+        }
+
+        .guide-tip {
+            background: rgba(242, 157, 181, 0.12);
+            border: 1px solid rgba(242, 157, 181, 0.4);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 12.5px;
+            color: var(--cream-soft);
+            line-height: 1.48;
+            margin-bottom: 10px;
+        }
+
+        .guide-tip strong {
+            color: var(--rose);
+        }
+
+        .inline-code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 11.5px;
+            background: rgba(240, 194, 107, 0.14);
+            color: var(--gold);
+            padding: 1px 5px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app">
+        <!-- Barra superior -->
+        <header class="top-bar">
+            <span class="top-eyebrow">✦ Para ti ✦</span>
+            <div class="top-actions">
+                <button id="header-guide-btn" class="btn-sync" title="Ver instructivo de instalación">? Instructivo</button>
+                <button id="sync-btn" class="btn-sync" title="Sincronizar canciones">↻ Sincronizar</button>
+                <button id="header-add-btn" class="btn-compact">+ Agregar</button>
+            </div>
+        </header>
+
+        <!-- Silueta clásica de rockola retro -->
+        <section id="jukebox-shell" class="jukebox-shell" aria-label="Nuestra Rockola">
+            <div class="jukebox-body">
+                <!-- Marquesina iluminada con estado discreto -->
+                <div class="marquee">
+                    <h1 class="title">Nuestra Rockola</h1>
+                    <div class="marquee-status-wrap">
+                        <span id="mode-badge" class="mode-badge">
+                            <span class="mode-dot"></span>
+                            <span id="mode-text">Modo local</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Ventana del tocadiscos -->
+                <div class="player-window">
+                    <div class="turntable">
+                        <div id="vinyl" class="vinyl">
+                            <div class="vinyl-label">
+                                <div class="vinyl-hole"></div>
+                            </div>
+                        </div>
+                        <div id="tonearm" class="tonearm" aria-hidden="true">
+                            <div class="tonearm-rod"></div>
+                            <div class="tonearm-head"></div>
+                            <div class="tonearm-base"></div>
+                        </div>
+                    </div>
+
+                    <!-- 7 Barritas ecualizadoras -->
+                    <div id="eq-bars" class="eq-bars" aria-hidden="true">
+                        <span class="eq-bar"></span>
+                        <span class="eq-bar"></span>
+                        <span class="eq-bar"></span>
+                        <span class="eq-bar"></span>
+                        <span class="eq-bar"></span>
+                        <span class="eq-bar"></span>
+                        <span class="eq-bar"></span>
+                    </div>
+
+                    <span id="now-tag" class="now-tag">♥ Favoritas</span>
+                    <h2 id="now-title" class="now-title">Paper Rings</h2>
+                    <p id="now-artist" class="now-artist">Taylor Swift</p>
+
+                    <!-- Notas duales -->
+                    <div id="now-notes-stack" class="notes-stack"></div>
+
+                    <div class="inline-reply-row">
+                        <button id="player-reply-btn" type="button" class="btn-reply-chip">💌 Dejar su mensaje</button>
+                    </div>
+                </div>
+
+                <!-- Controles: Anterior, Play/Pausa, Siguiente -->
+                <div class="controls-row">
+                    <button id="prev-btn" class="ctrl-btn" title="Canción anterior" aria-label="Canción anterior">⏮</button>
+                    <button id="play-btn" class="ctrl-btn play-main" title="Reproducir o pausar" aria-label="Reproducir o pausar">▶</button>
+                    <button id="next-btn" class="ctrl-btn" title="Siguiente canción" aria-label="Siguiente canción">⏭</button>
+                </div>
+
+                <!-- Botón luminoso '▶ Escuchar aquí' o botones 'Abrir en Spotify' / 'Abrir en YouTube' -->
+                <div id="listen-actions" class="listen-actions"></div>
+                <div id="embed-container" class="embed-container"></div>
+
+                <!-- Parrilla retro de bocina con botón luminoso '+ Agregar canción' -->
+                <div class="speaker-grille">
+                    <button id="main-add-btn" class="btn-add-primary">+ Agregar canción</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Lista de canciones y filtros -->
+        <section class="playlist-panel" aria-label="Lista de canciones">
+            <div class="playlist-top">
+                <h3 class="section-title">Nuestras Canciones</h3>
+                <span id="song-count" class="count-text">0 canciones</span>
+            </div>
+
+            <div id="filter-pills" class="pills" role="tablist" aria-label="Filtrar canciones">
+                <button class="pill active" data-filter="all">Todas</button>
+                <button class="pill" data-filter="fav">Favoritas ♥</button>
+                <button class="pill" data-filter="memory">Para recordar</button>
+            </div>
+
+            <div id="song-list" class="song-list"></div>
+        </section>
+
+        <!-- Exportar / Importar lista (JSON) -->
+        <footer class="footer">
+            <span>Cada canción guarda un pedacito nuestro. 🤍</span>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+                <button id="footer-guide-btn" class="btn-backup">? Instructivo</button>
+                <button id="open-backup-btn" class="btn-backup">Exportar / Importar lista (JSON)</button>
+            </div>
+        </footer>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- MODAL 1: AGREGAR / EDITAR CANCIÓN -->
+    <div id="song-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="song-modal-title">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3 id="song-modal-title" class="modal-title">Agregar canción</h3>
+                <button id="close-song-modal" class="close-x" aria-label="Cerrar">&times;</button>
+            </div>
+
+            <div class="field">
+                <label for="f-title">Título</label>
+                <input id="f-title" type="text" placeholder="Ej. Lover">
+            </div>
+
+            <div class="field">
+                <label for="f-artist">Artista</label>
+                <input id="f-artist" type="text" placeholder="Ej. Taylor Swift">
+            </div>
+
+            <div class="field">
+                <label for="f-category">Categoría</label>
+                <select id="f-category">
+                    <option value="Favoritas">♥ Favoritas</option>
+                    <option value="Para recordar">✦ Para recordar</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="f-note">Tu dedicatoria</label>
+                <textarea id="f-note" placeholder="¿Qué te hace sentir o recordar esta canción?"></textarea>
+            </div>
+
+            <div class="field">
+                <label for="f-url">Enlace opcional de Spotify o YouTube</label>
+                <input id="f-url" type="url" placeholder="https://open.spotify.com/track/... o https://youtu.be/...">
+                <p class="field-hint">Si pegas un enlace directo, se convierte automáticamente a embed bajo demanda para ahorrar datos.</p>
+            </div>
+
+            <div class="modal-footer">
+                <button id="cancel-song-btn" class="btn-modal cancel">Cancelar</button>
+                <button id="save-song-btn" class="btn-modal save">Guardar canción</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: MODAL RÁPIDO '💌 DEJAR SU MENSAJE' -->
+    <div id="reply-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reply-modal-title">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3 id="reply-modal-title" class="modal-title">💌 Dejar su mensaje</h3>
+                <button id="close-reply-modal" class="close-x" aria-label="Cerrar">&times;</button>
+            </div>
+            <p id="reply-modal-song" class="modal-subtitle"></p>
+
+            <div class="field">
+                <label for="r-author">Autora / nombre</label>
+                <input id="r-author" type="text" placeholder="Ella">
+            </div>
+
+            <div class="field">
+                <label for="r-note">Su mensaje / respuesta</label>
+                <textarea id="r-note" placeholder="Escribe aquí tu respuesta o lo que te hace sentir esta canción..."></textarea>
+            </div>
+
+            <div class="modal-footer">
+                <button id="cancel-reply-btn" class="btn-modal cancel">Cancelar</button>
+                <button id="save-reply-btn" class="btn-modal save">Guardar mensaje</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: EXPORTAR / IMPORTAR JSON -->
+    <div id="backup-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3 id="backup-modal-title" class="modal-title">Exportar / Importar lista</h3>
+                <button id="close-backup-modal" class="close-x" aria-label="Cerrar">&times;</button>
+            </div>
+
+            <div class="field">
+                <label for="backup-textarea">Lista en formato JSON</label>
+                <textarea id="backup-textarea" style="min-height: 150px; font-family: monospace; font-size: 12px;"></textarea>
+                <p class="field-hint">Copia este texto para compartir o respaldar, o pega uno aquí para importarlo.</p>
+            </div>
+
+            <div class="modal-footer">
+                <button id="copy-backup-btn" class="btn-modal cancel">Copiar respaldo</button>
+                <button id="import-backup-btn" class="btn-modal save">Importar lista</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: INSTRUCTIVO (SUPABASE + GITHUB PAGES) -->
+    <div id="guide-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+        <div class="modal-card" style="max-width: 500px;">
+            <div class="modal-head">
+                <h3 id="guide-modal-title" class="modal-title">Instructivo rápido</h3>
+                <button id="close-guide-modal" class="close-x" aria-label="Cerrar">&times;</button>
+            </div>
+
+            <div class="guide-tip">
+                <strong>¿Funciona en GitHub Pages con Supabase?</strong> Sí, sin problema. GitHub Pages sirve el HTML estático y la rockola se conecta directo a Supabase usando <span class="inline-code">fetch</span> desde el navegador, sin servidores extra.
+            </div>
+
+            <div class="guide-step">
+                <h4>1. En Supabase (solo una vez)</h4>
+                <ol>
+                    <li>Crea un proyecto nuevo en Supabase y entra a <strong>SQL Editor</strong>.</li>
+                    <li>Pega y ejecuta este código SQL para crear la tabla <span class="inline-code">rockola_songs</span> con mensajes duales:</li>
+                </ol>
+                <div class="guide-code-wrap">
+                    <pre id="sql-code-block" class="guide-code">create table if not exists public.rockola_songs (
+  id uuid default gen_random_uuid() primary key,
+  title text not null,
+  artist text not null,
+  category text default 'Favoritas',
+  note text default '',
+  url text default '',
+  is_favorite boolean default false,
+  reply_note text default '',
+  reply_author text default 'Ella',
+  created_at timestamptz default now()
+);
+
+alter table public.rockola_songs enable row level security;
+
+create policy "Acceso publico rockola"
+  on public.rockola_songs
+  for all
+  using (true)
+  with check (true);</pre>
+                    <button id="copy-sql-btn" type="button" class="btn-copy-sql">Copiar SQL</button>
+                </div>
+                <p style="margin-top:8px;">3. Ve a <strong>Project Settings → API</strong> y copia tu <strong>Project URL</strong> y tu <strong>anon / public key</strong>.</p>
+            </div>
+
+            <div class="guide-step">
+                <h4>2. En el archivo HTML</h4>
+                <ol>
+                    <li>Renombra <span class="inline-code">nuestra_rockola.html</span> a <span class="inline-code">index.html</span>.</li>
+                    <li>Abre el archivo y busca al inicio del <span class="inline-code">&lt;script&gt;</span> las líneas <span class="inline-code">SUPABASE_URL</span> y <span class="inline-code">SUPABASE_ANON_KEY</span>.</li>
+                    <li>Reemplaza los textos de ejemplo por tus llaves reales y guarda.</li>
+                </ol>
+            </div>
+
+            <div class="guide-step">
+                <h4>3. En GitHub Pages</h4>
+                <ol>
+                    <li>Sube <span class="inline-code">index.html</span> a un repositorio en GitHub.</li>
+                    <li>Ve a <strong>Settings → Pages</strong>, en <strong>Branch</strong> elige <span class="inline-code">main</span> y <span class="inline-code">/ (root)</span>, y presiona <strong>Save</strong>.</li>
+                    <li>Abre el enlace publicado y confirma que la insignia arriba cambie de <strong>Modo local</strong> a <strong>En la nube</strong>.</li>
+                </ol>
+            </div>
+
+            <div class="guide-tip">
+                <strong>Tip para escuchar aquí mismo:</strong> Toca <strong>Editar (✎)</strong> en cualquier canción y pega su enlace directo de Spotify o YouTube para activar el botón <strong>▶ Escuchar aquí</strong> (solo carga el reproductor al tocarlo para ahorrar datos).
+            </div>
+
+            <div class="modal-footer">
+                <button id="done-guide-btn" class="btn-modal save">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           CONFIGURACIÓN DE SUPABASE (REST API NATIVA CON fetch)
+           Reemplaza estas dos constantes con los valores de tu
+           proyecto en Supabase > Project Settings > API.
+           Mientras tengan los valores de ejemplo, la rockola
+           funciona en 'Modo local' con localStorage.
+           Tabla: public.rockola_songs
+           Columnas: id, title, artist, category, note, url,
+                     is_favorite, reply_note, reply_author, created_at
+        ========================================================= */
+        const SUPABASE_URL = 'TU_SUPABASE_URL';
+        const SUPABASE_ANON_KEY = 'TU_SUPABASE_ANON_KEY';
+
+        const TABLE_NAME = 'rockola_songs';
+        const POLL_INTERVAL_MS = 15000;
+        const STORAGE_KEY = 'nuestra_rockola_v3';
+
+        const isSupabaseConfigured = Boolean(
+            SUPABASE_URL &&
+            SUPABASE_ANON_KEY &&
+            SUPABASE_URL.startsWith('http') &&
+            SUPABASE_URL !== 'TU_SUPABASE_URL' &&
+            SUPABASE_ANON_KEY !== 'TU_SUPABASE_ANON_KEY'
+        );
+
+        /* =========================================================
+           7 CANCIONES PRECARGADAS (Con enlaces directos de búsqueda
+           a Spotify y YouTube para abrir siempre la canción exacta)
+        ========================================================= */
+        const DEFAULT_SONGS = [
+            {
+                id: 's1',
+                title: 'Paper Rings',
+                artist: 'Taylor Swift',
+                category: 'Favoritas',
+                note: 'Porque contigo me caso con anillos de papel o de lo que sea.',
+                url: '',
+                is_favorite: true,
+                reply_note: '',
+                reply_author: 'Ella',
+                created_at: '2026-12-24T12:00:00Z'
+            },
+            {
+                id: 's2',
+                title: 'Cornelia Street',
+                artist: 'Taylor Swift',
+                category: 'Para recordar',
+                note: 'De esas canciones que te hacen querer cuidar cada momento juntos.',
+                url: '',
+                is_favorite: false,
+                reply_note: '',
+                reply_author: 'Ella',
+                created_at: '2026-12-24T12:01:00Z'
+            },
+            {
+                id: 's3',
+                title: 'Angelical',
+                artist: 'Alleh',
+                category: 'Favoritas',
+                note: 'Así se siente cuando estás cerca: calma y luz.',
+                url: '',
+                is_favorite: true,
+                reply_note: '',
+                reply_author: 'Ella',
+                created_at: '2026-12-24T12:02:00Z'
+            },
+            {
+                id: 's4',
+                title: 'Solo Por Hoy',
+                artist: 'Alleh',
+                category: 'Para recordar',
+                note: 'Para vivir el presente contigo, sin prisas.',
+                url: '',
+                is_favorite: false,
+                reply_note: '',
+                reply_author: 'Ella',
+                created_at: '2026-12-24T12:03:00Z'
+            },
+            {
+                id: 's5',
+                title: 'You Rock My World',
+                artist: 'Michael Jackson',
+                category: 'Favoritas',
+                note: 'Porque literal llegaste a darle la vuelta a mi mundo.',
+                url: '',
+                is_favorite: true,
+                reply_note: '',
+                reply_author: 'Ella',
+                created_at: '2026-12-24T12:04:00Z'
+            },
+            {
+                id: 's6',
+                title: 'Zumo de Mandrágora',
+                artist: 'Piter-G',
+                category: 'Para recordar',
+                note: 'Un toque distinto para variar nuestra playlist.',
+                url: '',
+                is_favorite: false,
+                reply_note: '',
+                reply_author: 'Ella',
+                created_at: '2026-12-24T12:05:00Z'
+            },
+            {
+                id: 's7',
+                title: 'so american',
+                artist: 'Olivia Rodrigo',
+                category: 'Favoritas',
+                note: 'De esas rolas alegres que dan ganas de poner en el coche.',
+                url: '',
+                is_favorite: true,
+                reply_note: '',
+                reply_author: 'Ella',
+                created_at: '2026-12-24T12:06:00Z'
+            }
+        ];
+
+        /* Estado */
+        let songs = [];
+        let currentIndex = 0;
+        let isPlaying = false;
+        let activeFilter = 'all';
+        let editingId = null;
+        let replyingId = null;
+        let toastTimer = null;
+        let syncInFlight = false;
+
+        /* Referencias DOM */
+        const modeBadge = document.getElementById('mode-badge');
+        const modeText = document.getElementById('mode-text');
+        const syncBtn = document.getElementById('sync-btn');
+        const jukeboxShell = document.getElementById('jukebox-shell');
+        const vinyl = document.getElementById('vinyl');
+        const tonearm = document.getElementById('tonearm');
+        const eqBars = document.getElementById('eq-bars');
+        const nowTag = document.getElementById('now-tag');
+        const nowTitle = document.getElementById('now-title');
+        const nowArtist = document.getElementById('now-artist');
+        const nowNotesStack = document.getElementById('now-notes-stack');
+        const playerReplyBtn = document.getElementById('player-reply-btn');
+        const playBtn = document.getElementById('play-btn');
+        const listenActions = document.getElementById('listen-actions');
+        const embedContainer = document.getElementById('embed-container');
+        const songListEl = document.getElementById('song-list');
+        const songCountEl = document.getElementById('song-count');
+        const toastEl = document.getElementById('toast');
+
+        const songModal = document.getElementById('song-modal');
+        const songModalTitle = document.getElementById('song-modal-title');
+        const fTitle = document.getElementById('f-title');
+        const fArtist = document.getElementById('f-artist');
+        const fCategory = document.getElementById('f-category');
+        const fNote = document.getElementById('f-note');
+        const fUrl = document.getElementById('f-url');
+
+        const replyModal = document.getElementById('reply-modal');
+        const replyModalSong = document.getElementById('reply-modal-song');
+        const rAuthor = document.getElementById('r-author');
+        const rNote = document.getElementById('r-note');
+
+        const backupModal = document.getElementById('backup-modal');
+        const backupTextarea = document.getElementById('backup-textarea');
+
+        const guideModal = document.getElementById('guide-modal');
+        const sqlCodeBlock = document.getElementById('sql-code-block');
+        const copySqlBtn = document.getElementById('copy-sql-btn');
+
+        /* =========================================================
+           UTILIDADES
+        ========================================================= */
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+        }
+
+        function updateModeBadge(cloudActive) {
+            modeBadge.classList.toggle('cloud', cloudActive);
+            modeText.textContent = cloudActive ? 'En la nube' : 'Modo local';
+        }
+
+        function normalizeSong(s) {
+            return {
+                id: s.id || ('s_' + Date.now() + '_' + Math.floor(Math.random() * 999)),
+                title: String(s.title || '').trim(),
+                artist: String(s.artist || '').trim(),
+                category: s.category || (s.is_favorite ? 'Favoritas' : 'Para recordar'),
+                note: String(s.note || '').trim(),
+                url: String(s.url || '').trim(),
+                is_favorite: Boolean(s.is_favorite || s.category === 'Favoritas'),
+                reply_note: String(s.reply_note || '').trim(),
+                reply_author: String(s.reply_author || 'Ella').trim() || 'Ella',
+                created_at: s.created_at || new Date().toISOString()
+            };
+        }
+
+        function buildNoteBubble(type, label, text) {
+            const box = document.createElement('div');
+            box.className = `note-bubble ${type}`;
+            const lbl = document.createElement('span');
+            lbl.className = 'note-label';
+            lbl.textContent = label;
+            const body = document.createElement('span');
+            body.textContent = `“${text}”`;
+            box.append(lbl, body);
+            return box;
+        }
+
+        function getSearchLinks(song) {
+            const q = encodeURIComponent(`${song.title} ${song.artist}`);
+            return {
+                spotify: `https://open.spotify.com/search/${q}`,
+                youtube: `https://www.youtube.com/results?search_query=${q}`
+            };
+        }
+
+        function parseEmbedUrl(url) {
+            if (!url) return null;
+            const trimmed = url.trim();
+            const sp = trimmed.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode)\/([a-zA-Z0-9]+)/i);
+            if (sp) {
+                return {
+                    type: 'Spotify',
+                    src: `https://open.spotify.com/embed/${sp[1]}/${sp[2]}?utm_source=generator&theme=0`,
+                    height: sp[1] === 'track' ? 152 : 232
+                };
+            }
+            const yt = trimmed.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/i);
+            if (yt) {
+                return {
+                    type: 'YouTube',
+                    src: `https://www.youtube.com/embed/${yt[1]}`,
+                    height: 215
+                };
+            }
+            return null;
+        }
+
+        /* =========================================================
+           DATOS: SUPABASE REST API (fetch) O LOCALSTORAGE
+        ========================================================= */
+        function sbHeaders(extra = {}) {
+            return {
+                apikey: SUPABASE_ANON_KEY,
+                Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+                'Content-Type': 'application/json',
+                ...extra
+            };
+        }
+
+        function sbUrl() {
+            return `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/${TABLE_NAME}`;
+        }
+
+        function loadLocal() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return DEFAULT_SONGS.map(normalizeSong);
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) && parsed.length > 0
+                    ? parsed.map(normalizeSong)
+                    : DEFAULT_SONGS.map(normalizeSong);
+            } catch {
+                return DEFAULT_SONGS.map(normalizeSong);
+            }
+        }
+
+        function saveLocal() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(songs));
+            } catch {}
+        }
+
+        async function sbFetchAll() {
+            const res = await fetch(`${sbUrl()}?select=*&order=created_at.asc`, { headers: sbHeaders() });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            return Array.isArray(data) ? data.map(normalizeSong) : [];
+        }
+
+        async function sbInsert(payload) {
+            const res = await fetch(sbUrl(), {
+                method: 'POST',
+                headers: sbHeaders({ Prefer: 'return=representation' }),
+                body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            return normalizeSong(data[0]);
+        }
+
+        async function sbUpdate(id, patch) {
+            const res = await fetch(`${sbUrl()}?id=eq.${encodeURIComponent(id)}`, {
+                method: 'PATCH',
+                headers: sbHeaders({ Prefer: 'return=representation' }),
+                body: JSON.stringify(patch)
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            return data[0] ? normalizeSong(data[0]) : null;
+        }
+
+        async function sbDelete(id) {
+            const res = await fetch(`${sbUrl()}?id=eq.${encodeURIComponent(id)}`, {
+                method: 'DELETE',
+                headers: sbHeaders()
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        }
+
+        async function syncSongs(manual = false) {
+            if (!isSupabaseConfigured) {
+                songs = loadLocal();
+                updateModeBadge(false);
+                renderPlayer();
+                renderPlaylist();
+                if (manual) showToast('Modo local actualizado');
+                return;
+            }
+            if (syncInFlight) return;
+            syncInFlight = true;
+            const prevId = songs[currentIndex] ? songs[currentIndex].id : null;
+            try {
+                songs = await sbFetchAll();
+                saveLocal();
+                updateModeBadge(true);
+                if (prevId) {
+                    const idx = songs.findIndex(s => s.id === prevId);
+                    currentIndex = idx !== -1 ? idx : 0;
+                }
+                renderPlayer();
+                renderPlaylist();
+                if (manual) showToast('Sincronizado con la nube');
+            } catch {
+                if (!songs.length) songs = loadLocal();
+                updateModeBadge(false);
+                renderPlayer();
+                renderPlaylist();
+                if (manual) showToast('Sin conexión, usando copia local');
+            } finally {
+                syncInFlight = false;
+            }
+        }
+
+        /* =========================================================
+           RENDER REPRODUCTOR Y LISTA
+        ========================================================= */
+        function setPlayState(playing) {
+            isPlaying = playing;
+            jukeboxShell.classList.toggle('is-playing', playing);
+            vinyl.classList.toggle('playing', playing);
+            tonearm.classList.toggle('on-disc', playing);
+            eqBars.classList.toggle('playing', playing);
+            playBtn.textContent = playing ? '❚❚' : '▶';
+        }
+
+        function renderPlayer() {
+            if (!songs.length) {
+                nowTag.textContent = '✦ Vacía';
+                nowTitle.textContent = 'Agrega una canción';
+                nowArtist.textContent = 'Nuestra lista';
+                nowNotesStack.innerHTML = '';
+                playerReplyBtn.style.display = 'none';
+                listenActions.innerHTML = '';
+                embedContainer.innerHTML = '';
+                embedContainer.classList.remove('open');
+                return;
+            }
+
+            if (currentIndex >= songs.length) currentIndex = 0;
+            if (currentIndex < 0) currentIndex = songs.length - 1;
+
+            const song = songs[currentIndex];
+            const isFav = Boolean(song.is_favorite || song.category === 'Favoritas');
+            nowTag.textContent = isFav ? '♥ Favoritas' : '✦ Para recordar';
+            nowTitle.textContent = song.title;
+            nowArtist.textContent = song.artist;
+
+            nowNotesStack.innerHTML = '';
+            if (song.note) nowNotesStack.appendChild(buildNoteBubble('mine', 'Tu dedicatoria', song.note));
+            if (song.reply_note) nowNotesStack.appendChild(buildNoteBubble('hers', song.reply_author || 'Ella', song.reply_note));
+
+            playerReplyBtn.style.display = 'inline-flex';
+            playerReplyBtn.textContent = song.reply_note ? '💌 Editar su mensaje' : '💌 Dejar su mensaje';
+
+            listenActions.innerHTML = '';
+            embedContainer.innerHTML = '';
+            embedContainer.classList.remove('open');
+
+            const embedInfo = parseEmbedUrl(song.url);
+            if (embedInfo) {
+                const listenBtn = document.createElement('button');
+                listenBtn.type = 'button';
+                listenBtn.className = 'btn-listen-glow';
+                listenBtn.textContent = '▶ Escuchar aquí';
+                listenBtn.addEventListener('click', () => {
+                    embedContainer.innerHTML = `<iframe src="${embedInfo.src}" height="${embedInfo.height}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+                    embedContainer.classList.add('open');
+                    setPlayState(true);
+                });
+                listenActions.appendChild(listenBtn);
+
+                const ext = document.createElement('a');
+                ext.className = 'btn-platform';
+                ext.href = song.url;
+                ext.target = '_blank';
+                ext.rel = 'noopener noreferrer';
+                ext.textContent = `Abrir en ${embedInfo.type} ↗`;
+                listenActions.appendChild(ext);
+            } else {
+                const links = getSearchLinks(song);
+                const sp = document.createElement('a');
+                sp.className = 'btn-platform';
+                sp.href = links.spotify;
+                sp.target = '_blank';
+                sp.rel = 'noopener noreferrer';
+                sp.textContent = 'Abrir en Spotify ↗';
+
+                const yt = document.createElement('a');
+                yt.className = 'btn-platform';
+                yt.href = links.youtube;
+                yt.target = '_blank';
+                yt.rel = 'noopener noreferrer';
+                yt.textContent = 'Abrir en YouTube ↗';
+
+                listenActions.append(sp, yt);
+            }
+        }
+
+        function getFilteredSongs() {
+            if (activeFilter === 'fav') return songs.filter(s => s.is_favorite || s.category === 'Favoritas');
+            if (activeFilter === 'memory') return songs.filter(s => !s.is_favorite && s.category !== 'Favoritas');
+            return songs;
+        }
+
+        function renderPlaylist() {
+            const filtered = getFilteredSongs();
+            songCountEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'canción' : 'canciones'}`;
+            songListEl.innerHTML = '';
+
+            if (!filtered.length) {
+                songListEl.innerHTML = '<div class="empty-state">No hay canciones en este filtro todavía.</div>';
+                return;
+            }
+
+            filtered.forEach(song => {
+                const realIdx = songs.findIndex(s => s.id === song.id);
+                const isCurrent = realIdx === currentIndex;
+                const isFav = Boolean(song.is_favorite || song.category === 'Favoritas');
+
+                const card = document.createElement('article');
+                card.className = 'song-card' + (isCurrent ? ' active' : '');
+
+                const topRow = document.createElement('div');
+                topRow.className = 'song-row-top';
+
+                const info = document.createElement('div');
+                info.className = 'song-info';
+                info.innerHTML = `
+                    <div class="song-title"></div>
+                    <div class="song-meta">
+                        <span class="song-artist-txt"></span>
+                        <span class="tag-badge ${isFav ? '' : 'memory'}">${isFav ? 'Favoritas' : 'Para recordar'}</span>
+                    </div>
+                `;
+                info.querySelector('.song-title').textContent = song.title;
+                info.querySelector('.song-artist-txt').textContent = song.artist;
+
+                const actions = document.createElement('div');
+                actions.className = 'song-actions';
+
+                const favBtn = document.createElement('button');
+                favBtn.className = 'icon-btn' + (isFav ? ' fav-on' : '');
+                favBtn.title = isFav ? 'Quitar de favoritas' : 'Marcar como favorita';
+                favBtn.textContent = isFav ? '♥' : '♡';
+                favBtn.addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    const patch = { is_favorite: !isFav, category: !isFav ? 'Favoritas' : 'Para recordar' };
+                    if (isSupabaseConfigured) {
+                        try {
+                            const upd = await sbUpdate(song.id, patch);
+                            Object.assign(song, upd || patch);
+                            updateModeBadge(true);
+                        } catch {
+                            showToast('Error al actualizar en la nube');
+                            return;
+                        }
+                    } else {
+                        Object.assign(song, patch);
+                    }
+                    saveLocal();
+                    renderPlayer();
+                    renderPlaylist();
+                });
+
+                const editBtn = document.createElement('button');
+                editBtn.className = 'icon-btn';
+                editBtn.title = 'Editar canción';
+                editBtn.textContent = '✎';
+                editBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openSongModal(song);
+                });
+
+                const delBtn = document.createElement('button');
+                delBtn.className = 'icon-btn';
+                delBtn.title = 'Eliminar canción';
+                delBtn.textContent = '🗑';
+                delBtn.addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    if (isSupabaseConfigured) {
+                        try {
+                            await sbDelete(song.id);
+                            updateModeBadge(true);
+                        } catch {
+                            showToast('Error al eliminar en la nube');
+                            return;
+                        }
+                    }
+                    songs = songs.filter(s => s.id !== song.id);
+                    if (currentIndex >= songs.length) currentIndex = Math.max(0, songs.length - 1);
+                    saveLocal();
+                    renderPlayer();
+                    renderPlaylist();
+                    showToast('Canción eliminada');
+                });
+
+                actions.append(favBtn, editBtn, delBtn);
+                topRow.append(info, actions);
+                topRow.addEventListener('click', () => {
+                    currentIndex = realIdx;
+                    renderPlayer();
+                    renderPlaylist();
+                    setPlayState(true);
+                });
+
+                card.appendChild(topRow);
+
+                /* Sección de notas duales en cada tarjeta */
+                if (song.note || song.reply_note) {
+                    const notesBox = document.createElement('div');
+                    notesBox.className = 'song-card-notes';
+                    if (song.note) notesBox.appendChild(buildNoteBubble('mine', 'Tu dedicatoria', song.note));
+                    if (song.reply_note) notesBox.appendChild(buildNoteBubble('hers', song.reply_author || 'Ella', song.reply_note));
+                    card.appendChild(notesBox);
+                }
+
+                const foot = document.createElement('div');
+                foot.className = 'song-card-footer';
+                const replyBtn = document.createElement('button');
+                replyBtn.type = 'button';
+                replyBtn.className = 'btn-reply-chip';
+                replyBtn.textContent = song.reply_note ? '💌 Editar su mensaje' : '💌 Dejar su mensaje';
+                replyBtn.addEventListener('click', () => openReplyModal(song));
+                foot.appendChild(replyBtn);
+                card.appendChild(foot);
+
+                songListEl.appendChild(card);
+            });
+        }
+
+        /* =========================================================
+           CONTROLES Y FILTROS
+        ========================================================= */
+        syncBtn.addEventListener('click', () => syncSongs(true));
+        playBtn.addEventListener('click', () => setPlayState(!isPlaying));
+        document.getElementById('prev-btn').addEventListener('click', () => {
+            if (!songs.length) return;
+            currentIndex = (currentIndex - 1 + songs.length) % songs.length;
+            renderPlayer();
+            renderPlaylist();
+        });
+        document.getElementById('next-btn').addEventListener('click', () => {
+            if (!songs.length) return;
+            currentIndex = (currentIndex + 1) % songs.length;
+            renderPlayer();
+            renderPlaylist();
+        });
+
+        document.querySelectorAll('#filter-pills .pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeFilter = btn.dataset.filter;
+                document.querySelectorAll('#filter-pills .pill').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                renderPlaylist();
+            });
+        });
+
+        /* =========================================================
+           MODAL AGREGAR / EDITAR CANCIÓN
+        ========================================================= */
+        function openSongModal(song = null) {
+            editingId = song ? song.id : null;
+            songModalTitle.textContent = song ? 'Editar canción' : 'Agregar canción';
+            fTitle.value = song ? song.title : '';
+            fArtist.value = song ? song.artist : '';
+            fCategory.value = song ? ((song.is_favorite || song.category === 'Favoritas') ? 'Favoritas' : 'Para recordar') : 'Favoritas';
+            fNote.value = song ? (song.note || '') : '';
+            fUrl.value = song ? (song.url || '') : '';
+            songModal.classList.add('open');
+            setTimeout(() => fTitle.focus(), 80);
+        }
+
+        function closeSongModal() {
+            songModal.classList.remove('open');
+            editingId = null;
+        }
+
+        document.getElementById('header-add-btn').addEventListener('click', () => openSongModal(null));
+        document.getElementById('main-add-btn').addEventListener('click', () => openSongModal(null));
+        document.getElementById('close-song-modal').addEventListener('click', closeSongModal);
+        document.getElementById('cancel-song-btn').addEventListener('click', closeSongModal);
+        songModal.addEventListener('click', (e) => { if (e.target === songModal) closeSongModal(); });
+
+        document.getElementById('save-song-btn').addEventListener('click', async () => {
+            const title = fTitle.value.trim();
+            const artist = fArtist.value.trim();
+            if (!title || !artist) {
+                if (!title) fTitle.focus();
+                else fArtist.focus();
+                return;
+            }
+            const category = fCategory.value;
+            const payload = {
+                title,
+                artist,
+                category,
+                is_favorite: category === 'Favoritas',
+                note: fNote.value.trim(),
+                url: fUrl.value.trim()
+            };
+
+            if (isSupabaseConfigured) {
+                try {
+                    if (editingId) {
+                        const upd = await sbUpdate(editingId, payload);
+                        const idx = songs.findIndex(s => s.id === editingId);
+                        if (idx !== -1) songs[idx] = upd || normalizeSong({ ...songs[idx], ...payload });
+                        currentIndex = idx !== -1 ? idx : currentIndex;
+                        showToast('Canción actualizada en la nube');
+                    } else {
+                        const created = await sbInsert({ ...payload, reply_note: '', reply_author: 'Ella' });
+                        songs.push(created);
+                        currentIndex = songs.length - 1;
+                        showToast('Canción agregada en la nube');
+                    }
+                    updateModeBadge(true);
+                } catch {
+                    showToast('Error al guardar en Supabase');
+                    return;
+                }
+            } else {
+                if (editingId) {
+                    const idx = songs.findIndex(s => s.id === editingId);
+                    if (idx !== -1) {
+                        songs[idx] = normalizeSong({ ...songs[idx], ...payload });
+                        currentIndex = idx;
+                    }
+                    showToast('Canción actualizada');
+                } else {
+                    songs.push(normalizeSong({ ...payload, reply_note: '', reply_author: 'Ella' }));
+                    currentIndex = songs.length - 1;
+                    showToast('Canción agregada');
+                }
+            }
+
+            saveLocal();
+            closeSongModal();
+            renderPlayer();
+            renderPlaylist();
+        });
+
+        /* =========================================================
+           MODAL RÁPIDO '💌 DEJAR SU MENSAJE'
+        ========================================================= */
+        function openReplyModal(song) {
+            if (!song) return;
+            replyingId = song.id;
+            replyModalSong.textContent = `${song.title} — ${song.artist}`;
+            rAuthor.value = song.reply_author || 'Ella';
+            rNote.value = song.reply_note || '';
+            replyModal.classList.add('open');
+            setTimeout(() => rNote.focus(), 80);
+        }
+
+        function closeReplyModal() {
+            replyModal.classList.remove('open');
+            replyingId = null;
+        }
+
+        playerReplyBtn.addEventListener('click', () => {
+            if (songs[currentIndex]) openReplyModal(songs[currentIndex]);
+        });
+        document.getElementById('close-reply-modal').addEventListener('click', closeReplyModal);
+        document.getElementById('cancel-reply-btn').addEventListener('click', closeReplyModal);
+        replyModal.addEventListener('click', (e) => { if (e.target === replyModal) closeReplyModal(); });
+
+        document.getElementById('save-reply-btn').addEventListener('click', async () => {
+            const song = songs.find(s => s.id === replyingId);
+            if (!song) return;
+            const patch = {
+                reply_author: rAuthor.value.trim() || 'Ella',
+                reply_note: rNote.value.trim()
+            };
+
+            if (isSupabaseConfigured) {
+                try {
+                    const upd = await sbUpdate(song.id, patch);
+                    Object.assign(song, upd || patch);
+                    updateModeBadge(true);
+                    showToast('Mensaje guardado en la nube');
+                } catch {
+                    showToast('Error al guardar mensaje en Supabase');
+                    return;
+                }
+            } else {
+                Object.assign(song, patch);
+                showToast('Mensaje guardado');
+            }
+
+            saveLocal();
+            closeReplyModal();
+            renderPlayer();
+            renderPlaylist();
+        });
+
+        /* =========================================================
+           MODAL EXPORTAR / IMPORTAR LISTA (JSON)
+        ========================================================= */
+        function closeBackupModal() {
+            backupModal.classList.remove('open');
+        }
+
+        document.getElementById('open-backup-btn').addEventListener('click', () => {
+            backupTextarea.value = JSON.stringify(songs, null, 2);
+            backupModal.classList.add('open');
+        });
+        document.getElementById('close-backup-modal').addEventListener('click', closeBackupModal);
+        backupModal.addEventListener('click', (e) => { if (e.target === backupModal) closeBackupModal(); });
+
+        document.getElementById('copy-backup-btn').addEventListener('click', () => {
+            backupTextarea.select();
+            backupTextarea.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('Respaldo copiado');
+            } catch {
+                showToast('Copia el texto manualmente');
+            }
+        });
+
+        document.getElementById('import-backup-btn').addEventListener('click', () => {
+            try {
+                const parsed = JSON.parse(backupTextarea.value);
+                if (!Array.isArray(parsed)) throw new Error('invalid');
+                songs = parsed.map(normalizeSong);
+                currentIndex = 0;
+                saveLocal();
+                closeBackupModal();
+                renderPlayer();
+                renderPlaylist();
+                showToast('Lista importada en modo local');
+            } catch {
+                showToast('El texto JSON no es válido');
+            }
+        });
+
+        /* =========================================================
+           MODAL INSTRUCTIVO (? INSTRUCTIVO)
+        ========================================================= */
+        function openGuideModal() {
+            guideModal.classList.add('open');
+        }
+
+        function closeGuideModal() {
+            guideModal.classList.remove('open');
+        }
+
+        document.getElementById('header-guide-btn').addEventListener('click', openGuideModal);
+        document.getElementById('footer-guide-btn').addEventListener('click', openGuideModal);
+        document.getElementById('close-guide-modal').addEventListener('click', closeGuideModal);
+        document.getElementById('done-guide-btn').addEventListener('click', closeGuideModal);
+        guideModal.addEventListener('click', (e) => { if (e.target === guideModal) closeGuideModal(); });
+
+        copySqlBtn.addEventListener('click', () => {
+            const sqlText = sqlCodeBlock.textContent;
+            const temp = document.createElement('textarea');
+            temp.value = sqlText;
+            temp.setAttribute('readonly', '');
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            temp.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('SQL copiado al portapapeles');
+            } catch {
+                showToast('Selecciona y copia el SQL manualmente');
+            }
+            document.body.removeChild(temp);
+        });
+
+        /* =========================================================
+           INICIALIZACIÓN Y POLLING LIGERO
+        ========================================================= */
+        syncSongs(false);
+        if (isSupabaseConfigured) {
+            setInterval(() => {
+                if (document.visibilityState === 'visible') syncSongs(false);
+            }, POLL_INTERVAL_MS);
+            window.addEventListener('focus', () => syncSongs(false));
+        }
+    </script>
+</body>
+</html>
